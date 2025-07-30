@@ -11,6 +11,15 @@
     },
     {
       "path": "./libs/utils"
+    },
+    {
+      "path": "./apps/api-e2e"
+    },
+    {
+      "path": "./apps/api"
+    },
+    {
+      "path": "./libs/shared-data-access"
     }
   ],
   "compilerOptions": {

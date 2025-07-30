@@ -24,7 +24,11 @@
           "watchDepsName": "watch-deps"
         }
       },
-      "exclude": ["libs/utils/*"]
+      "exclude": [
+        "libs/utils/*",
+        "libs/shared-db-schema/*",
+        "libs/shared-data-access/*"
+      ]
     },
     {
       "plugin": "@nx/next/plugin",
@@ -56,11 +60,25 @@
     },
     {
       "plugin": "@nx/js/typescript",
-      "include": ["libs/utils/*"],
+      "include": [
+        "libs/utils/*",
+        "libs/shared-db-schema/*",
+        "libs/shared-data-access/*"
+      ],
       "options": {
         "typecheck": {
           "targetName": "typecheck"
         }
+      }
+    },
+    {
+      "plugin": "@nx/webpack/plugin",
+      "options": {
+        "buildTargetName": "build",
+        "serveTargetName": "serve",
+        "previewTargetName": "preview",
+        "buildDepsTargetName": "build-deps",
+        "watchDepsTargetName": "watch-deps"
       }
     }
   ],
