@@ -88,6 +88,10 @@ And join the Nx community:
 - [Our Youtube channel](https://www.youtube.com/@nxdevtools)
 - [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 
+### Result
+
+![result](result.gif)
+
 ### Resource
 
 - [Nx Workspace Guide(v20): Next.js + React Component Library + ShadCN Integration + Tailwindcss (v4)](https://dgamer007.medium.com/nx-workspace-guide-v20-next-js-react-component-library-shadcn-integration-tailwindcss-v4-12f69a54b8c6)
