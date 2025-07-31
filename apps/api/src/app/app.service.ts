@@ -3,7 +3,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from '@todo-monorepo/shared-data-access';
+import { Prisma, PrismaService } from '@todo-monorepo/shared-data-access';
 import { TodoDTO } from './todo.dto';
 
 @Injectable()
@@ -26,26 +26,48 @@ export class AppService {
     }
   }
 
-  async getTodos() {
+  async getTodos(params?: {
+    search?: string;
+    status?: 'PENDING' | 'COMPLETED';
+    orderBy?: 'date-asc' | 'date-desc';
+  }) {
     try {
+      const where: Prisma.TodoWhereInput = {};
+      const orderBy: Prisma.TodoOrderByWithRelationInput = {};
+
+      if (params?.search) {
+        where.title = { contains: params.search, mode: 'insensitive' };
+      }
+
+      if (params?.status) {
+        where.status = params.status;
+      }
+
+      if (params?.orderBy) {
+        orderBy.createdAt = params.orderBy === 'date-asc' ? 'asc' : 'desc';
+      } else {
+        orderBy.createdAt = 'desc';
+      }
+
       const todos = await this.database.todo.findMany({
-        orderBy: { createdAt: 'desc' },
+        where,
+        orderBy,
       });
 
       return {
         success: true,
-        message: 'get todos successfully',
+        message: 'Get todos successfully',
         data: todos,
       };
     } catch (error) {
       console.error((error as Error).message);
-      throw new InternalServerErrorException('Failed to get todos.');
+      throw new InternalServerErrorException('Failed to get todos');
     }
   }
 
   async detailTodo(id: string) {
     try {
-      const todo = await this.database.todo.findFirst({ where: { id } });
+      const todo = await this.database.todo.findUnique({ where: { id } });
       if (!todo) throw new NotFoundException('todo not found');
       return {
         success: true,
@@ -59,7 +81,7 @@ export class AppService {
   }
 
   async deleteTodo(id: string) {
-    const todo = await this.database.todo.findFirst({ where: { id } });
+    const todo = await this.database.todo.findUnique({ where: { id } });
     if (!todo) throw new NotFoundException('todo not found');
     try {
       await this.database.todo.delete({ where: { id: todo.id } });
@@ -75,7 +97,7 @@ export class AppService {
   }
 
   async markAsCompleted(id: string) {
-    const todo = await this.database.todo.findFirst({ where: { id } });
+    const todo = await this.database.todo.findUnique({ where: { id } });
     if (!todo) throw new NotFoundException('todo not found');
     try {
       await this.database.todo.update({
@@ -89,6 +111,24 @@ export class AppService {
     } catch (error) {
       console.error((error as Error).message);
       throw new InternalServerErrorException('Failed to todo as completed.');
+    }
+  }
+
+  async markAsInCompleted(id: string) {
+    const todo = await this.database.todo.findUnique({ where: { id } });
+    if (!todo) throw new NotFoundException('todo not found');
+    try {
+      await this.database.todo.update({
+        where: { id: todo.id },
+        data: { status: 'PENDING' },
+      });
+      return {
+        success: true,
+        message: 'update todo as incompleted successfully',
+      };
+    } catch (error) {
+      console.error((error as Error).message);
+      throw new InternalServerErrorException('Failed to todo as incompleted.');
     }
   }
 }

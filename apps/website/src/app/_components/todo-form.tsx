@@ -1,5 +1,6 @@
 'use client';
 
+import { useCreateTodo } from '@/hooks/tanstack/todo';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
@@ -22,7 +23,12 @@ import { CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { todoSchema, TTodoSchema } from '../todo-schema';
 
-const TodoForm = () => {
+interface TodoFormProps {
+  onCompleteAction?: () => void;
+}
+
+const TodoForm = (props?: TodoFormProps) => {
+  const { onCompleteAction } = props || {};
   const form = useForm<TTodoSchema>({
     resolver: zodResolver(todoSchema),
     defaultValues: {
@@ -32,8 +38,14 @@ const TodoForm = () => {
     },
   });
 
+  const { createTodoMutation, isPending } = useCreateTodo({
+    onSucces: () => {
+      onCompleteAction?.();
+    },
+  });
+
   const onSubmit = (values: TTodoSchema) => {
-    console.log('values', values);
+    createTodoMutation(values);
   };
 
   return (
@@ -42,6 +54,7 @@ const TodoForm = () => {
         <FormField
           control={form.control}
           name="title"
+          disabled={isPending}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Title</FormLabel>
@@ -56,6 +69,7 @@ const TodoForm = () => {
         <FormField
           control={form.control}
           name="description"
+          disabled={isPending}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Description</FormLabel>
@@ -70,6 +84,7 @@ const TodoForm = () => {
         <FormField
           control={form.control}
           name="dueDate"
+          disabled={isPending}
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>Due Date</FormLabel>
@@ -77,6 +92,7 @@ const TodoForm = () => {
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
+                      disabled={field.disabled}
                       variant={'outline'}
                       className={cn(
                         'pl-3 text-left font-normal w-full',
@@ -107,8 +123,8 @@ const TodoForm = () => {
           )}
         />
 
-        <Button type="submit" className="w-full" size="lg">
-          Add
+        <Button type="submit" className="w-full" size="lg" disabled={isPending}>
+          {isPending ? 'Saving...' : 'Save'}
         </Button>
       </form>
     </Form>

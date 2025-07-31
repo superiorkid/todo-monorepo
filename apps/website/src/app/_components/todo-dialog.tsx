@@ -10,6 +10,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@todo-monorepo/ui';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 import TodoForm from './todo-form';
 
 interface TodoDialogProps {
@@ -17,8 +19,20 @@ interface TodoDialogProps {
 }
 
 const TodoDialog = ({ children }: TodoDialogProps) => {
+  const [openDialog, dialogToggle] = useState<boolean>(false);
+
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const onCompleteAction = () => {
+    dialogToggle(false);
+    if (pathname !== '/') {
+      router.push('/');
+    }
+  };
+
   return (
-    <Dialog>
+    <Dialog open={openDialog} onOpenChange={dialogToggle}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogPortal>
         <DialogOverlay className="fixed inset-0 bg-black/50 backdrop-blur-xs" />
@@ -31,7 +45,7 @@ const TodoDialog = ({ children }: TodoDialogProps) => {
             <DialogDescription>Create todo description</DialogDescription>
           </DialogHeader>
 
-          <TodoForm />
+          <TodoForm onCompleteAction={onCompleteAction} />
         </DialogContent>
       </DialogPortal>
     </Dialog>

@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { AppService } from './app.service';
 import { TodoDTO } from './todo.dto';
@@ -16,9 +17,17 @@ import { TodoDTO } from './todo.dto';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get('')
-  getTodos() {
-    return this.appService.getTodos();
+  @Get()
+  getTodos(
+    @Query('search') search?: string,
+    @Query('status') status?: 'PENDING' | 'COMPLETED',
+    @Query('order_by') orderBy?: 'date-asc' | 'date-desc'
+  ) {
+    return this.appService.getTodos({
+      search,
+      status,
+      orderBy,
+    });
   }
 
   @Post('')
@@ -28,17 +37,22 @@ export class AppController {
   }
 
   @Get(':id')
-  detailTodo(@Param() id: string) {
+  detailTodo(@Param('id') id: string) {
     return this.appService.detailTodo(id);
   }
 
   @Delete(':id')
-  deleteTodo(@Param() id: string) {
+  deleteTodo(@Param('id') id: string) {
     return this.appService.deleteTodo(id);
   }
 
   @Put(':id/mark-as-completed')
-  markAsCompleted(@Param() id: string) {
+  markAsCompleted(@Param('id') id: string) {
     return this.appService.markAsCompleted(id);
+  }
+
+  @Put(':id/mark-as-incompleted')
+  markAsInCompleted(@Param('id') id: string) {
+    return this.appService.markAsInCompleted(id);
   }
 }

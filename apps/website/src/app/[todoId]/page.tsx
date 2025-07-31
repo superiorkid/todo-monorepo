@@ -1,65 +1,29 @@
-'use client';
+import { getQueryClient } from '@/lib/query-client';
+import { todoKeys } from '@/lib/query-keys';
+import { detailTodo } from '@/server/todo.server';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import DetailTodo from './_components/detail-todo';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+interface DetailTodoPageProps {
+  params: Promise<{ todoId: string }>;
+}
 
-const DetailTodoPage = () => {
-  const router = useRouter();
-  const [completed, setCompleted] = useState(false);
+const DetailTodoPage = async ({ params }: DetailTodoPageProps) => {
+  const { todoId } = await params;
+  const queryClient = getQueryClient();
 
-  const handleMarkComplete = () => {
-    setCompleted((prev) => !prev);
-  };
-
-  const handleDelete = () => {
-    router.back();
-  };
+  await queryClient.prefetchQuery({
+    queryKey: todoKeys.detail(todoId),
+    queryFn: async () => detailTodo(todoId),
+  });
 
   return (
-    <div className="max-w-xl mx-auto p-4">
-      <div className="flex justify-between items-start mb-4">
-        <div className="space-y-1">
-          <h1
-            className={`text-2xl font-bold ${
-              completed ? 'line-through text-gray-400' : ''
-            }`}
-          >
-            Buy Groceries
-          </h1>
-          <p
-            className={`${
-              completed ? 'line-through text-gray-400' : 'text-gray-700'
-            }`}
-          >
-            Buy groceries description
-          </p>
-        </div>
-
-        <div className="flex space-x-2">
-          <button
-            onClick={handleMarkComplete}
-            className={`px-3 py-1 rounded ${
-              completed ? 'bg-green-500' : 'bg-yellow-500'
-            } text-white`}
-          >
-            {completed ? 'Pending' : 'Complete'}
-          </button>
-          <button
-            onClick={handleDelete}
-            className="px-3 py-1 bg-red-500 text-white rounded"
-          >
-            Delete
-          </button>
-        </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <div>
+        <DetailTodo todoId={todoId} />
+        {/* TODO: back to previous page here */}
       </div>
-
-      <button
-        onClick={() => router.back()}
-        className="px-3 py-1 bg-blue-500 text-white rounded"
-      >
-        Go Back
-      </button>
-    </div>
+    </HydrationBoundary>
   );
 };
 

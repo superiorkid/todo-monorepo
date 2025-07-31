@@ -1,9 +1,11 @@
 import { Button, Separator } from '@todo-monorepo/ui';
 import { cn } from '@todo-monorepo/utils';
-import { AlignRightIcon, PlusIcon } from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 import { Geist_Mono } from 'next/font/google';
 import Link from 'next/link';
 import TodoDialog from './_components/todo-dialog';
+import QueryClientProvider from '@/providers/query-client.provider';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import './global.css';
 
@@ -30,34 +32,40 @@ export default function RootLayout({
           geistMono.className
         )}
       >
-        <div className="mx-auto max-w-xl grid min-h-[100dvh] grid-rows-[auto_1fr_auto] px-4">
-          <header className="sticky top-0 bg-background">
-            <nav className="flex justify-center items-center h-33">
-              <h1 className="text-4xl font-bold">/TODO-NX/</h1>
-            </nav>
-            <div className="py-6">
-              <TodoDialog>
-                <Button className="w-full" variant="outline">
-                  <PlusIcon size={16} strokeWidth={2} />
-                  Create Todo
-                </Button>
-              </TodoDialog>
+        <NuqsAdapter>
+          <QueryClientProvider>
+            <div className="mx-auto max-w-xl grid min-h-[100dvh] grid-rows-[auto_1fr_auto] px-4">
+              <header className="sticky top-0 bg-background">
+                <nav className="flex justify-center items-center h-33">
+                  <Link href="/">
+                    <h1 className="text-4xl font-bold">/TODO-NX/</h1>
+                  </Link>
+                </nav>
+                <div className="py-6">
+                  <TodoDialog>
+                    <Button className="w-full" variant="outline">
+                      <PlusIcon size={16} strokeWidth={2} />
+                      Create Todo
+                    </Button>
+                  </TodoDialog>
+                </div>
+                <Separator className="mt-2 mb-5" />
+              </header>
+              <main>{children}</main>
+              <footer className="py-4 text-center text-sm text-gray-500 border-t border-gray-200">
+                © {new Date().getFullYear()} Made with ❤️ by{' '}
+                <Link
+                  href="https://github.com/superiorkid"
+                  target="_blank"
+                  className="underline hover:font-medium"
+                >
+                  superiorkid
+                </Link>
+                .
+              </footer>
             </div>
-            <Separator className="mt-2 mb-5" />
-          </header>
-          <main>{children}</main>
-          <footer className="py-4 text-center text-sm text-gray-500 border-t border-gray-200">
-            © {new Date().getFullYear()} Made with ❤️ by{' '}
-            <Link
-              href="https://github.com/superiorkid"
-              target="_blank"
-              className="underline hover:font-medium"
-            >
-              superiorkid
-            </Link>
-            .
-          </footer>
-        </div>
+          </QueryClientProvider>
+        </NuqsAdapter>
       </body>
     </html>
   );
