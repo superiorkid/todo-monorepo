@@ -1,14 +1,38 @@
 'use client';
 
-import { useDetailTodo } from '@/hooks/tanstack/todo';
-import { AlertCircleIcon } from 'lucide-react';
+import DeleteTodoConfirm from '@/app/_components/delete-todo-confirm';
+import {
+  useDetailTodo,
+  useMarkTodoAsCompleted,
+  useMarkTodoAsInCompleted,
+} from '@/hooks/tanstack/todo';
+import { Button, buttonVariants } from '@todo-monorepo/ui';
+import { cn } from '@todo-monorepo/utils';
+import { format } from 'date-fns';
+import {
+  AlertCircleIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  RefreshCwIcon,
+  Trash2Icon,
+} from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface DetailTodoProps {
   todoId: string;
 }
 
 const DetailTodo = ({ todoId }: DetailTodoProps) => {
+  const router = useRouter();
   const { todo, isPending, isError } = useDetailTodo(todoId);
+
+  const { markTodoAsCompletedMutation, isPending: markTodoAsCompletedPending } =
+    useMarkTodoAsCompleted();
+  const {
+    markTodoAsInCompletedMutation,
+    isPending: markTodoAsInCompletedPending,
+  } = useMarkTodoAsInCompleted();
 
   if (isPending) {
     return (
@@ -28,43 +52,95 @@ const DetailTodo = ({ todoId }: DetailTodoProps) => {
   }
 
   return (
-    <div className="flex justify-between items-start mb-4">
-      <div className="space-y-1">
-        <h1
-          className={`text-2xl font-bold ${
-            todo?.data?.status === 'COMPLETED'
-              ? 'line-through text-gray-400'
-              : ''
-          }`}
-        >
-          {todo?.data?.title}
-        </h1>
-        <p
-          className={`${
-            todo?.data?.status === 'COMPLETED'
-              ? 'line-through text-gray-400'
-              : 'text-gray-700'
-          }`}
-        >
-          {todo?.data?.description}
-        </p>
-      </div>
+    <div className="space-y-8">
+      <Link href="/" className={cn(buttonVariants({ variant: 'outline' }))}>
+        <ChevronLeftIcon size={16} strokeWidth={2} className="mr-1" />
+        Back to List
+      </Link>
 
-      <div className="flex space-x-2">
-        {/* <button
-          onClick={handleMarkComplete}
-          className={`px-3 py-1 rounded ${
-            completed ? 'bg-green-500' : 'bg-yellow-500'
-          } text-white`}
-        >
-          {completed ? 'Pending' : 'Complete'}
-        </button>
-        <button
-          onClick={handleDelete}
-          className="px-3 py-1 bg-red-500 text-white rounded"
-        >
-          Delete
-        </button> */}
+      <div className="flex justify-between items-start mb-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                todo?.data?.status === 'COMPLETED'
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-yellow-100 text-yellow-800'
+              }`}
+            >
+              {todo?.data?.status === 'COMPLETED' ? 'Completed' : 'Pending'}
+            </span>
+            {todo?.data?.dueDate && (
+              <span className="text-sm text-gray-500">
+                Due: {format(new Date(todo.data.dueDate), 'MMM dd, yyyy')}
+              </span>
+            )}
+          </div>
+
+          <h1
+            className={`text-2xl font-bold ${
+              todo?.data?.status === 'COMPLETED'
+                ? 'line-through text-gray-400'
+                : ''
+            }`}
+          >
+            {todo?.data?.title}
+          </h1>
+
+          <p
+            className={`${
+              todo?.data?.status === 'COMPLETED'
+                ? 'line-through text-gray-400'
+                : 'text-gray-700'
+            }`}
+          >
+            {todo?.data?.description}
+          </p>
+        </div>
+
+        <div className="flex flex-col space-y-2">
+          <Button
+            variant={todo?.data?.status === 'COMPLETED' ? 'outline' : 'default'}
+            onClick={() => {
+              const todoId = todo?.data?.id || '';
+              if (todo?.data?.status === 'COMPLETED') {
+                markTodoAsInCompletedMutation(todoId);
+              } else {
+                markTodoAsCompletedMutation(todoId);
+              }
+            }}
+            disabled={
+              markTodoAsCompletedPending || markTodoAsInCompletedPending
+            }
+          >
+            {todo?.data?.status === 'COMPLETED' ? (
+              <>
+                <RefreshCwIcon className="mr-2 h-4 w-4" />
+                Mark Pending
+              </>
+            ) : (
+              <>
+                <CheckIcon className="mr-2 h-4 w-4" />
+                Mark Complete
+              </>
+            )}
+          </Button>
+
+          <DeleteTodoConfirm
+            todoId={todo?.data?.id || ''}
+            onCompleteAction={() => router.push('/')}
+          >
+            <Button
+              variant="destructive"
+              disabled={
+                markTodoAsCompletedPending || markTodoAsInCompletedPending
+              }
+            >
+              <Trash2Icon className="mr-2 h-4 w-4" />
+              Delete
+            </Button>
+          </DeleteTodoConfirm>
+        </div>
       </div>
     </div>
   );
