@@ -2,17 +2,17 @@
 
 import { useDeleteTodo } from '@/hooks/tanstack/todo';
 import {
-  AlertDialogDescription,
   AlertDialog,
+  AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-  AlertDialogFooter,
-  AlertDialogCancel,
   Button,
 } from '@todo-monorepo/ui';
-import React, { useDebugValue, useState } from 'react';
+import React, { useState } from 'react';
 
 interface DeleteTodoConfirmProps {
   children: React.ReactNode;
