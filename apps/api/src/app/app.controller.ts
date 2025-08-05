@@ -12,8 +12,10 @@ import {
 } from '@nestjs/common';
 import { AppService } from './app.service';
 import { TodoDTO } from './todo.dto';
+import { Public } from '@mguay/nestjs-better-auth';
 
 @Controller('todos')
+@Public()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
